@@ -81,10 +81,17 @@ var imagePullSecretsCmd = &cobra.Command{
 			},
 		)
 
+		skipNamespace := os.Getenv("AURORA_SKIP_NAMESPACE")
+
 		// Setup controller
 		controllerNamespaces := namespaces.NewController(
 			namespaceInformer,
 			func(namespace *corev1.Namespace) error {
+				if shouldSkipNamespace(namespace.Name, skipNamespace) {
+					klog.V(4).Infof("skipping secret sync for namespace %s", namespace.Name)
+					return nil
+				}
+
 				// Generate Secrets
 				secrets := generateSecrets(namespace)
 
@@ -172,6 +179,10 @@ var imagePullSecretsCmd = &cobra.Command{
 		// Block, the go routines are running in the background.
 		<-quit
 	},
+}
+
+func shouldSkipNamespace(namespaceName, skipNamespace string) bool {
+	return skipNamespace != "" && namespaceName == skipNamespace
 }
 
 // generateSecrets generates secrets for Aurora platform.

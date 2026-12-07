@@ -33,6 +33,8 @@ securityContext: {}
 
 aurora:
   secretName: ""
+  # Optional: inline .dockerconfigjson value. When empty, AURORA_SECRET_DOCKERCONFIGJSON is
+  # populated via secretKeyRef from the existing Secret named aurora.secretName in the release namespace.
   secretDockerConfigJson: ""
 
 resources: {}
